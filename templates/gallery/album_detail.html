@@ -1,0 +1,93 @@
+{% extends 'gallery/base.html' %}
+
+{% block title %}{{ album.title }} - Photo Album{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>{{ album.title }}</h1>
+        <p class="text-muted">by <strong>{{ album.owner.username }}</strong></p>
+        {% if album.description %}
+            <p>{{ album.description }}</p>
+        {% endif %}
+        <div class="mb-3">
+            <span class="badge bg-secondary me-2">{{ album.get_privacy_display }}</span>
+            <small class="text-muted">{{ album.photos.count }} photo{{ album.photos.count|pluralize }}</small>
+        </div>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if can_edit %}
+            <a href="{% url 'album_update' album.pk %}" class="btn btn-warning btn-sm me-2">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+        {% endif %}
+        {% if can_delete %}
+            <a href="{% url 'album_delete' album.pk %}" class="btn btn-danger btn-sm">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if can_edit %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Upload Photos</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ photo_form.title }}
+                </div>
+                <div class="mb-3">
+                    {{ photo_form.description }}
+                </div>
+                <div class="mb-3">
+                    {{ photo_form.image }}
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> Upload
+                </button>
+            </form>
+        </div>
+    </div>
+{% endif %}
+
+<h3 class="mb-3">Photos</h3>
+
+{% if album.photos.all %}
+    <div class="photo-grid">
+        {% for photo in photos %}
+            <div class="photo-item">
+                <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy">
+                <div class="photo-overlay">
+                    <a href="{% url 'photo_update' photo.pk %}" class="btn btn-sm btn-warning" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'photo_delete' photo.pk %}" class="btn btn-sm btn-danger" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+                <div class="badge badge-privacy bg-info">
+                    <small>{{ photo.title }}</small>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        {% if can_edit %}
+            <p>No photos yet. <a href="#upload">Upload your first photo</a>!</p>
+        {% else %}
+            <p>This album is empty.</p>
+        {% endif %}
+    </div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'album_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Albums
+    </a>
+</div>
+{% endblock %}
